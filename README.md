@@ -15,10 +15,32 @@ def my_orders(request):
     return Response(OrderSerializer(orders, many=True).data)
 ```
 
-**0.1.0 · Alpha** · Python 3.11+ · Django 5.2, 6.0 and 6.1 · [MIT](LICENSE)
+**0.1.0 · Alpha** · Python 3.11+ · Django 4.2 through 6.1 · [MIT](LICENSE)
 
 [Run the demo](#try-the-shop) · [DRF guide](docs/drf.md) ·
 [OAuth setup](docs/oauth.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+
+## Installation options
+
+The base package depends only on Django. It implements the
+[MCP HTTP protocol](docs/protocol.md) directly. The official Python SDK is
+used in tests. Install from this repository until the first PyPI release.
+
+| From a local checkout | What it enables |
+| --- | --- |
+| `python -m pip install .` | Standalone functions with typed JSON inputs |
+| `python -m pip install ".[drf]"` | Existing DRF operations, permissions and credentials |
+| `python -m pip install ".[oauth]"` | DRF integration plus sign-in, consent and revocation |
+| `python -m pip install ".[pydantic]"` | Richer type annotations and Pydantic models |
+
+Combine extras when needed, for example `".[oauth,pydantic]"`. On an
+existing project, install with the project's constraints or lock file so
+your Django version stays pinned.
+
+CI covers Django 5.2, 6.0 and 6.1. It also exercises **experimental legacy
+compatibility** with Django 4.2, 5.0 and 5.1 on Python 3.11. Those three
+series have [ended upstream security support](https://www.djangoproject.com/download/).
+Use a maintained Django release for production.
 
 ## Try the shop
 
@@ -125,6 +147,32 @@ callable to `MCP`, or use `from django_easymcp import public` and
 `auth=public` for deliberately anonymous, standalone functions. Public
 tools cannot request `MCPContext`. See the [standalone example](tests/smoke_base.py).
 
+### Supported function inputs
+
+Native validation supports JSON scalars, `list[T]`, `dict[str, T]`,
+`Sequence[T]`, `Mapping[str, T]`, `Literal`, optional types, unions,
+JSON defaults and `Any` for JSON values. Extra arguments are rejected.
+Booleans do not pass as integers. For example, this tool works with just
+Django installed.
+
+```python
+from typing import Literal
+
+from django_easymcp import MCP, public
+
+mcp = MCP("Measures", auth=public)
+
+
+@mcp.tool(read_only=True)
+def length(value: int, unit: Literal["cm", "m"] = "cm") -> int:
+    """Convert a length into centimeters."""
+    return value * 100 if unit == "m" else value
+```
+
+For dates, UUIDs, Pydantic models or constrained `Annotated` parameters,
+install the `pydantic` extra. In these cases Pydantic v2 validates the whole
+signature. Django's system check points to the missing extra when needed.
+
 ## Add an interactive OAuth login
 
 Install the OAuth extra in a project without an existing OAuth provider.
@@ -153,7 +201,7 @@ The [OAuth guide](docs/oauth.md) covers manual setup and customization.
 ## Scope of this release
 
 - Synchronous functions and JSON DRF operations over stateless HTTP POST.
-  The transport uses [django-mcpz](https://pypi.org/project/django-mcpz/).
+  See [supported protocol revisions and an HTTP example](docs/protocol.md).
 - Only explicitly registered tools are callable. There is no automatic
   model export, admin interface, background worker or separate MCP service.
 - One bundled OAuth resource per Django project, backed by

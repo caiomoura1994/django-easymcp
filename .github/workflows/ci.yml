@@ -17,6 +17,12 @@ jobs:
       matrix:
         include:
           - python: "3.11"
+            django: "4.2"
+          - python: "3.11"
+            django: "5.0"
+          - python: "3.11"
+            django: "5.1"
+          - python: "3.11"
             django: "5.2"
           - python: "3.12"
             django: "6.0"
@@ -30,9 +36,9 @@ jobs:
       - name: Install project and tests
         run: |
           python -m pip install --upgrade pip
-          python -m pip install --group dev ".[oauth]" "Django==${{ matrix.django }}.*"
+          python -m pip install --group dev ".[oauth,pydantic]" "Django==${{ matrix.django }}.*"
       - name: Enable browser coverage
-        if: matrix.python == '3.14'
+        if: matrix.django == '4.2' || matrix.django == '6.1'
         run: python -m pip install playwright
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
@@ -60,9 +66,10 @@ jobs:
           ruff check .
           ruff format --check src examples tests
           python -m build
-      - name: Smoke test the base wheel without DRF
+      - name: Smoke test the base wheel with only Django
         working-directory: /tmp
         run: |
-          python -m pip install "$GITHUB_WORKSPACE"/dist/*.whl
-          django-easymcp --help
-          python "$GITHUB_WORKSPACE"/tests/smoke_base.py
+          python -m venv wheel-check
+          wheel-check/bin/python -m pip install "$GITHUB_WORKSPACE"/dist/*.whl
+          wheel-check/bin/django-easymcp --help
+          wheel-check/bin/python "$GITHUB_WORKSPACE"/tests/smoke_base.py

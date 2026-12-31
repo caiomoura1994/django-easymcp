@@ -12,13 +12,13 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.core.handlers.wsgi import WSGIHandler, WSGIRequest
 from django.urls import NoReverseMatch, get_script_prefix, get_urlconf, reverse, set_urlconf
-from django_mcpz.server import ToolError
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.renderers import JSONRenderer
 from rest_framework.views import APIView
 
 from .authentication import DelegatedAuthentication
+from .errors import ToolError
 
 
 def gateway(mcp):

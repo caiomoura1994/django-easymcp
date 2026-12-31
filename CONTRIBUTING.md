@@ -16,6 +16,25 @@ the official Python MCP SDK, real DRF authentication, PKCE, refresh, consent,
 revocation, and the installer in temporary Django projects. No external
 OAuth account is required. Client metadata retrieval is simulated.
 
+## Test a legacy Django project
+
+The lock file resolves current Django releases for development. Install a
+specific release in a separate environment to exercise compatibility. This
+example runs the suite on Django 4.2 with the same source tree.
+
+```sh
+uv venv --python 3.11 .venv-legacy
+uv pip install --python .venv-legacy/bin/python --group dev ".[oauth,pydantic]" "Django==4.2.*"
+.venv-legacy/bin/python -m pytest -q
+```
+
+Django 4.2 and 5.0 skip the test for LoginRequiredMiddleware, which was
+introduced in 5.1. The login and consent tests still run on both versions.
+
+Protocol tests exercise valid and malformed messages directly. SDK tests
+exercise modern discovery and the legacy handshake over HTTP. Keep MCP
+packages and Pydantic out of the base wheel's required dependencies.
+
 ## Browser test
 
 The optional test launches Chromium and runs the shop on desktop and mobile

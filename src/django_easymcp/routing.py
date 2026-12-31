@@ -12,7 +12,6 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.serializers.json import DjangoJSONEncoder
 from django.urls import URLResolver, get_resolver
 from django.urls.converters import IntConverter, UUIDConverter
-from django_mcpz.server import ToolError
 from jsonschema import Draft202012Validator
 from rest_framework import serializers
 from rest_framework.schemas.openapi import AutoSchema
@@ -20,6 +19,7 @@ from rest_framework.views import APIView
 
 from .core import RESERVED, Operation
 from .drf import dispatch
+from .errors import ToolError
 
 _VERBS = ("get", "post", "put", "patch", "delete")
 

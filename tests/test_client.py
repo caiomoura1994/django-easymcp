@@ -17,8 +17,11 @@ class Header(httpx2.Auth):
         yield request
 
 
-async def exercise(url, credential, order, *, can_write):
-    async with Client(url, auth=Header(credential), read_timeout_seconds=10) as client:
+async def exercise(url, credential, order, *, can_write, mode, version):
+    async with Client(url, auth=Header(credential), read_timeout_seconds=10, mode=mode) as client:
+        assert client.protocol_version == version
+        assert client.server_info.name == "Little Shop · Private"
+        assert client.server_capabilities.tools is not None
         listing = await client.list_tools()
         tools = {tool.name for tool in listing.tools}
         assert "catalog" in tools and "orders_list" in tools
@@ -33,7 +36,8 @@ async def exercise(url, credential, order, *, can_write):
 
 
 @pytest.mark.django_db(transaction=True)
-def test_official_mcp_client(live_server, stores):
+@pytest.mark.parametrize(("mode", "version"), [("auto", "2026-07-28"), ("legacy", "2025-11-25")])
+def test_official_mcp_client(live_server, stores, mode, version):
     order = stores[0]
     asyncio.run(
         exercise(
@@ -41,6 +45,8 @@ def test_official_mcp_client(live_server, stores):
             "Token " + order.store.owner.auth_token.key,
             order.pk,
             can_write=True,
+            mode=mode,
+            version=version,
         )
     )
 

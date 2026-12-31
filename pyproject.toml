@@ -14,18 +14,20 @@ license-files = ["LICENSE"]
 keywords = ["django", "mcp", "drf", "oauth"]
 classifiers = [
   "Development Status :: 3 - Alpha",
+  "Framework :: Django :: 4.2",
+  "Framework :: Django :: 5.0",
+  "Framework :: Django :: 5.1",
   "Framework :: Django :: 5.2",
   "Framework :: Django :: 6.0",
   "Framework :: Django :: 6.1",
   "Programming Language :: Python :: 3",
 ]
 dependencies = [
-  "Django>=5.2,<6.2",
-  "django-mcpz>=1.2,<2",
-  "pydantic>=2.11,<3",
+  "Django>=4.2,<6.2",
 ]
 
 [project.optional-dependencies]
+pydantic = ["pydantic>=2.11,<3"]
 drf = ["djangorestframework>=3.16,<4", "jsonschema>=4.24,<5"]
 oauth = ["djangorestframework>=3.16,<4", "jsonschema>=4.24,<5", "django-oauth-toolkit>=3.4.2,<4"]
 

@@ -2,6 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const resource = new URL(document.body.dataset.resource);
 const clientId = "little-shop-browser";
+const protocol = "2026-07-28";
 const callback = resource.origin + "/";
 let tools,
   access,
@@ -60,9 +61,23 @@ async function rpc(method, params = {}) {
       Authorization: "Bearer " + access,
       "Content-Type": "application/json",
       Accept: "application/json, text/event-stream",
-      "MCP-Protocol-Version": "2025-11-25",
+      "MCP-Protocol-Version": protocol,
+      "Mcp-Method": method,
+      ...(method === "tools/call" ? { "Mcp-Name": params.name } : {}),
     },
-    body: JSON.stringify({ jsonrpc: "2.0", id: ++nextId, method, params }),
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: ++nextId,
+      method,
+      params: {
+        ...params,
+        _meta: {
+          "io.modelcontextprotocol/protocolVersion": protocol,
+          "io.modelcontextprotocol/clientCapabilities": {},
+          "io.modelcontextprotocol/clientInfo": { name: clientId, version: "1" },
+        },
+      },
+    }),
   });
   if (!response.ok)
     throw new Error(

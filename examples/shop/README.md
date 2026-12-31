@@ -51,8 +51,20 @@ DRF token in the shell first.
 curl -sS http://127.0.0.1:8000/private/mcp \
   -H "Authorization: Token $SHOP_TOKEN" \
   -H 'Content-Type: application/json' \
-  -H 'MCP-Protocol-Version: 2025-11-25' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2026-07-28' \
+  -H 'Mcp-Method: tools/list' \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/list",
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": {}
+      }
+    }
+  }'
 ```
 
 The two servers share the same tools. See [function registration](shop/mcp.py),

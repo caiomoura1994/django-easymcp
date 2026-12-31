@@ -7,6 +7,7 @@ import secrets
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, urlencode, urlsplit
 
+import django
 import pytest
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
@@ -163,6 +164,7 @@ def test_discovery(browser):
     assert browser.get("/oauth/applications/").status_code == 404
 
 
+@pytest.mark.skipif(django.VERSION < (5, 1), reason="LoginRequiredMiddleware arrived in 5.1")
 @override_settings(
     MIDDLEWARE=[*settings.MIDDLEWARE, "django.contrib.auth.middleware.LoginRequiredMiddleware"]
 )

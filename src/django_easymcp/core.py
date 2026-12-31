@@ -3,18 +3,20 @@
 from __future__ import annotations
 
 import inspect
-import json
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import cached_property
+from importlib.util import find_spec
 from typing import Any, get_type_hints
 
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.http import Http404, HttpRequest, HttpResponseBase, HttpResponseForbidden
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
-from django_mcpz.server import MCPServer, ToolError, public
-from pydantic import ConfigDict, ValidationError, create_model
+
+from .errors import ToolError
+from .protocol.server import Server
+from .schemas import compile_inputs
 
 RESERVED = {
     "request",
@@ -36,6 +38,11 @@ RESERVED = {
     "auth",
     "token",
 }
+
+
+def public(request: HttpRequest) -> None:
+    """Allow anonymous access to a server of standalone, context-free tools."""
+    return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,16 +105,10 @@ def _function(reg: Registration, *, anonymous=False) -> Operation:
             if key.lower() in RESERVED or key.startswith("_"):
                 raise ImproperlyConfigured(f"{name}: reserved argument {key!r}.")
             fields[key] = (hints[key], ... if param.default is param.empty else param.default)
-    model = create_model(f"{name}Input", __config__=ConfigDict(extra="forbid"), **fields)
+    schema, validate = compile_inputs(name, fields)
 
     def invoke(request, arguments):
-        try:
-            value = model.model_validate_json(json.dumps(arguments, allow_nan=False), strict=True)
-        except ValidationError as exc:
-            errors = exc.errors(include_input=False, include_url=False)
-            details = ", ".join(f"{'.'.join(map(str, e['loc']))}: {e['type']}" for e in errors[:5])
-            raise ToolError(f"Invalid arguments ({details}).") from None
-        args = {key: getattr(value, key) for key in fields}
+        args = validate(arguments)
         if context:
             args[context] = MCPContext(getattr(request, "user", None), request)
         try:
@@ -120,7 +121,7 @@ def _function(reg: Registration, *, anonymous=False) -> Operation:
     return Operation(
         name,
         reg.description or inspect.getdoc(func) or name.replace("_", " "),
-        model.model_json_schema(),
+        schema,
         invoke,
         bool(reg.read_only),
     )
@@ -142,6 +143,12 @@ class MCP:
     ):
         if not (auth in ("drf", "oauth") or callable(auth)):
             raise ImproperlyConfigured("Choose auth='drf', auth='oauth' or a Django auth callable.")
+        if auth in ("drf", "oauth"):
+            required = ["rest_framework", "jsonschema"]
+            if auth == "oauth":
+                required.append("oauth2_provider")
+            if any(find_spec(module) is None for module in required):
+                raise ImproperlyConfigured(f"Install django-easymcp[{auth}] for auth={auth!r}.")
         if authentication_classes is not None and auth != "drf":
             raise ImproperlyConfigured("authentication_classes requires auth='drf'.")
         if permission_classes and callable(auth):
@@ -237,12 +244,7 @@ class MCP:
 
     @cached_property
     def _server(self):
-        server = MCPServer(
-            name=self.name,
-            version=self.version,
-            instructions=self.instructions,
-            auth=public,
-        )
+        server = Server(self.name, self.version, self.instructions)
         route_keys = set()
         registrations = tuple(self._registrations)
         if not callable(self.auth):
@@ -262,18 +264,12 @@ class MCP:
                 if op.route_key in route_keys:
                     raise ImproperlyConfigured(f"Duplicate DRF operation: {op.route_key}")
                 route_keys.add(op.route_key)
-            server.tool(
-                name=op.name,
-                description=op.description,
-                input_schema=op.schema,
-                permission=self._allowed(reg, op),
-                read_only=op.read_only,
-            )(op.invoke)
+            server.add(op, self._allowed(reg, op))
         return server
 
-    def validate(self):
-        """Compile the registry and catch ambiguous or missing routes at startup."""
-        return self._server
+    def validate(self) -> None:
+        """Compile the registry without exposing a view that bypasses authentication."""
+        _ = self._server
 
     def as_view(self):
         if callable(self.auth):
