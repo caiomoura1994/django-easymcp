@@ -299,6 +299,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if importlib.util.find_spec("oauth2_provider") is None:
         parser.error('Install the optional provider with pip install "django-easymcp[oauth]".')
+    if args.delegate_drf and importlib.util.find_spec("rest_framework") is None:
+        parser.error('--delegate-drf requires pip install "django-easymcp[drf,oauth]".')
     root = Path.cwd()
     try:
         if not args.client_host and not args.dry_run and not args.yes and sys.stdin.isatty():

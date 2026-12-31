@@ -28,8 +28,8 @@ dependencies = [
 
 [project.optional-dependencies]
 pydantic = ["pydantic>=2.11,<3"]
-drf = ["djangorestframework>=3.16,<4", "jsonschema>=4.24,<5"]
-oauth = ["djangorestframework>=3.16,<4", "jsonschema>=4.24,<5", "django-oauth-toolkit>=3.4.2,<4"]
+drf = ["djangorestframework>=3.16,<4"]
+oauth = ["django-oauth-toolkit>=3.4.2,<4"]
 
 [project.urls]
 Repository = "https://github.com/caiomoura1994/django-easymcp"
@@ -40,14 +40,14 @@ django-easymcp = "django_easymcp.cli:main"
 
 [dependency-groups]
 dev = [
-  "build>=1.2",
   "django-filter>=25.1",
   "djangorestframework-simplejwt>=5.5",
-  "mcp>=2.4,<3",
   "pytest>=8.3",
   "pytest-django>=4.11",
   "ruff>=0.12",
-  "httpx>=0.28",
+]
+sdk = [
+  "mcp>=2.4,<3",
   "httpx2>=2,<3",
 ]
 

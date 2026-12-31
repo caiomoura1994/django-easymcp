@@ -8,13 +8,19 @@ uv sync --frozen --all-extras
 uv run --frozen --all-extras ruff check .
 uv run --frozen --all-extras ruff format --check src examples tests
 uv run --frozen --all-extras pytest -q
+uv run --frozen --all-extras --group sdk pytest -q tests/test_client.py
 uv build
 ```
 
 Tests use an isolated SQLite database and local HTTP servers. They exercise
-the official Python MCP SDK, real DRF authentication, PKCE, refresh, consent,
+real DRF authentication, PKCE, refresh, consent,
 revocation, and the installer in temporary Django projects. No external
 OAuth account is required. Client metadata retrieval is simulated.
+
+The optional `sdk` group runs interoperability tests with the official Python
+MCP client and its HTTP transport. The SDK brings in `jsonschema` transitively.
+The default development environment and every installation of the wheel
+work without this group.
 
 ## Test a legacy Django project
 
@@ -24,7 +30,7 @@ example runs the suite on Django 4.2 with the same source tree.
 
 ```sh
 uv venv --python 3.11 .venv-legacy
-uv pip install --python .venv-legacy/bin/python --group dev ".[oauth,pydantic]" "Django==4.2.*"
+uv pip install --python .venv-legacy/bin/python --group dev --group sdk ".[drf,oauth,pydantic]" "Django==4.2.*"
 .venv-legacy/bin/python -m pytest -q
 ```
 
@@ -52,8 +58,9 @@ standard suite skips this test.
 ## Changes
 
 1. Reproduce the behavior in a test, using synthetic data.
-2. Keep optional dependencies out of base package imports. Check the base
-   wheel with `python tests/smoke_base.py` in a clean environment.
+2. Check the base wheel with `python tests/smoke_base.py` in a clean
+   environment. CI also runs `python tests/smoke_extras.py oauth` and the
+   equivalent checks for `drf`, `drf,oauth` and `pydantic` in separate environments.
 3. Update the example or documentation when the public API changes.
 4. Describe what changed and how you tested it in your pull request.
 

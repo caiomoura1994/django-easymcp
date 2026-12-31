@@ -30,7 +30,8 @@ used in tests. Install from this repository until the first PyPI release.
 | --- | --- |
 | `python -m pip install .` | Standalone functions with typed JSON inputs |
 | `python -m pip install ".[drf]"` | Existing DRF operations, permissions and credentials |
-| `python -m pip install ".[oauth]"` | DRF integration plus sign-in, consent and revocation |
+| `python -m pip install ".[oauth]"` | Django sign-in, consent and revocation for standalone functions |
+| `python -m pip install ".[drf,oauth]"` | OAuth for DRF operations and standalone functions |
 | `python -m pip install ".[pydantic]"` | Richer type annotations and Pydantic models |
 
 Combine extras when needed, for example `".[oauth,pydantic]"`. On an
@@ -48,7 +49,7 @@ Use a fresh virtual environment. From the repository root, install the
 package and start the [example project](examples/shop/).
 
 ```sh
-python -m pip install ".[oauth]"
+python -m pip install ".[drf,oauth]"
 python examples/shop/manage.py demo
 ```
 
@@ -190,7 +191,8 @@ python manage.py migrate
 The installer creates `mcp.py` with `auth="oauth"` and adds the provider
 settings, metadata and routes. It leaves all tools unregistered. Choose a
 [client registration method](docs/oauth.md#register-clients) and add your
-tools. For DRF delegation, append `DelegatedAuthentication` on the selected
+tools. For DRF delegation, install `[drf,oauth]`, include `rest_framework`
+in `INSTALLED_APPS` and append `DelegatedAuthentication` on the selected
 views or pass `--delegate-drf` during setup to opt in across DRF defaults.
 
 The bundled provider uses your Django accounts, a consent screen, PKCE S256

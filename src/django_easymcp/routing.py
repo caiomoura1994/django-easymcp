@@ -6,20 +6,20 @@ import inspect
 import json
 import re
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any
 
 from django.core.exceptions import ImproperlyConfigured
 from django.core.serializers.json import DjangoJSONEncoder
 from django.urls import URLResolver, get_resolver
 from django.urls.converters import IntConverter, UUIDConverter
-from jsonschema import Draft202012Validator
 from rest_framework import serializers
 from rest_framework.schemas.openapi import AutoSchema
 from rest_framework.views import APIView
 
 from .core import RESERVED, Operation
 from .drf import dispatch
-from .errors import ToolError
+from .drf_inputs import compile_validator
 
 _VERBS = ("get", "post", "put", "patch", "delete")
 
@@ -78,7 +78,23 @@ def _schema_dict(serializer_cls, partial=False):
         raise ImproperlyConfigured("Provide a DRF Serializer class for this operation.")
     schema = AutoSchema().map_serializer(serializer_cls(partial=partial))
 
+    def json_number(value):
+        # DjangoJSONEncoder stringifies Decimal, which breaks numeric constraints.
+        if not isinstance(value, Decimal):
+            return value
+        if not value.is_finite():
+            raise ImproperlyConfigured("Decimal schema values must be finite.")
+        number = int(value) if value == value.to_integral() else float(value)
+        if Decimal(str(number)) != value:
+            raise ImproperlyConfigured("A decimal schema value would lose precision in JSON.")
+        return number
+
     def clean(node):
+        for key in ("minimum", "maximum", "multipleOf"):
+            if key in node:
+                node[key] = json_number(node[key])
+        if node.get("type") == "number" and "enum" in node:
+            node["enum"] = [json_number(value) for value in node["enum"]]
         if "properties" in node:
             props = {
                 key: clean(child)
@@ -159,7 +175,6 @@ def _inputs(reg, route):
     schema = {"type": "object", "properties": props, "additionalProperties": False}
     if required:
         schema["required"] = required
-    Draft202012Validator.check_schema(schema)
     return schema, query_keys
 
 
@@ -189,13 +204,10 @@ def bind(reg, available, mcp):
     if reg.read_only and route.method != "GET":
         raise ImproperlyConfigured("Only GET routes can be advertised as read-only.")
     schema, query_keys = _inputs(reg, route)
-    validator = Draft202012Validator(schema)
+    validate = compile_validator(schema, route.name)
 
     def invoke(request, arguments):
-        error = next(validator.iter_errors(arguments), None)
-        if error:
-            key = ".".join(map(str, error.absolute_path)) or "input"
-            raise ToolError(f"Invalid arguments at {key} ({error.validator}).")
+        validate(arguments)
         path = {key: arguments[key] for key in route.params}
         query = {k: v for k, v in arguments.items() if k in query_keys}
         body = {k: v for k, v in arguments.items() if k not in path and k not in query}

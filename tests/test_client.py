@@ -3,9 +3,12 @@
 import asyncio
 import json
 
-import httpx2
 import pytest
-from mcp import Client
+
+httpx2 = pytest.importorskip("httpx2", reason="Install the sdk group for interoperability tests.")
+Client = pytest.importorskip(
+    "mcp", reason="Install the sdk group for interoperability tests."
+).Client
 
 
 class Header(httpx2.Auth):
@@ -53,10 +56,9 @@ def test_official_mcp_client(live_server, stores, mode, version):
 
 @pytest.mark.django_db(transaction=True)
 def test_sdk_oauth_consent_to_viewset(live_server, stores, settings):
-    import httpx
     from django.core.management import call_command
     from mcp.client.oauth import InMemoryOAuthStore, OAuthApp, RegisteredClient, ServerSettings
-    from test_oauth import HiddenFields
+    from oauth_flow import HiddenFields
 
     from django_easymcp.oauth import oauth_settings
 
@@ -79,7 +81,7 @@ def test_sdk_oauth_consent_to_viewset(live_server, stores, settings):
     )
 
     async def run():
-        async with httpx.AsyncClient(follow_redirects=True) as browser:
+        async with httpx2.AsyncClient(follow_redirects=True) as browser:
 
             async def authorize(auth, challenge):
                 # The official client performs discovery, state verification and PKCE.

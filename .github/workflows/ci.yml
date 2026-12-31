@@ -36,7 +36,7 @@ jobs:
       - name: Install project and tests
         run: |
           python -m pip install --upgrade pip
-          python -m pip install --group dev ".[oauth,pydantic]" "Django==${{ matrix.django }}.*"
+          python -m pip install --group dev --group sdk ".[drf,oauth,pydantic]" "Django==${{ matrix.django }}.*"
       - name: Enable browser coverage
         if: matrix.django == '4.2' || matrix.django == '6.1'
         run: python -m pip install playwright
@@ -62,14 +62,22 @@ jobs:
       - name: Lint and build
         run: |
           python -m pip install --upgrade pip
-          python -m pip install build ruff
+          python -m pip install uv ruff
           ruff check .
           ruff format --check src examples tests
-          python -m build
-      - name: Smoke test the base wheel with only Django
+          uv lock --check
+          uv build
+      - name: Test the wheel in isolated installations
         working-directory: /tmp
         run: |
+          wheel=("$GITHUB_WORKSPACE"/dist/*.whl)
           python -m venv wheel-check
-          wheel-check/bin/python -m pip install "$GITHUB_WORKSPACE"/dist/*.whl
+          wheel-check/bin/python -m pip install "${wheel[0]}"
           wheel-check/bin/django-easymcp --help
           wheel-check/bin/python "$GITHUB_WORKSPACE"/tests/smoke_base.py
+          for extras in drf oauth drf,oauth pydantic; do
+            python -m venv "wheel-$extras"
+            python_bin="wheel-$extras/bin/python"
+            "$python_bin" -m pip install "${wheel[0]}[$extras]"
+            "$python_bin" "$GITHUB_WORKSPACE"/tests/smoke_extras.py "$extras"
+          done

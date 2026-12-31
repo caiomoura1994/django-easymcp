@@ -8,7 +8,6 @@ from unittest.mock import patch
 
 import pytest
 from django.core.exceptions import ImproperlyConfigured
-from jsonschema import Draft202012Validator
 
 from django_easymcp.errors import ToolError
 from django_easymcp.schemas import compile_inputs
@@ -32,9 +31,10 @@ def test_native_fields_without_pydantic():
         assert props["unit"]["enum"] == ["box", "item"]
         assert props["discount"]["anyOf"] == [{"type": "number"}, {"type": "null"}]
         assert props["items"]["items"]["additionalProperties"] == {"type": "integer"}
-        Draft202012Validator.check_schema(schema)
+        assert schema["type"] == "object"
+        assert props["sku"] == {"type": "string"}
+        assert props["gift"] == {"type": "boolean", "default": False}
         order = {"sku": "mug", "items": [{"blue": 3}]}
-        Draft202012Validator(schema).validate(order)
         assert validate(order) == {
             **order,
             "unit": "item",
@@ -70,7 +70,8 @@ def test_native_fields_without_pydantic():
 )
 def test_strict_validation(hint, valid, invalid):
     schema, validate = compile_inputs("check", {"x": (hint, ...)})
-    Draft202012Validator(schema).validate({"x": valid})
+    assert schema["required"] == ["x"] and "x" in schema["properties"]
+    assert json.loads(json.dumps(schema, allow_nan=False)) == schema
     assert validate({"x": valid}) == {"x": valid}
     with pytest.raises(ToolError):
         validate({"x": invalid})
@@ -127,7 +128,8 @@ def test_pydantic_models_keep_their_types_and_definitions():
 
     schema, validate = compile_inputs("order", {"items": (list[Item], ...)})
     payload = {"items": [{"sku": "mug"}]}
-    Draft202012Validator(schema).validate(payload)
+    assert schema["properties"]["items"]["items"] == {"$ref": "#/$defs/Item"}
+    assert schema["$defs"]["Item"]["properties"]["sku"]["type"] == "string"
     item = validate(payload)["items"][0]
     assert isinstance(item, Item) and item.sku == "mug"
     with pytest.raises(ToolError):

@@ -9,6 +9,7 @@ from functools import cached_property
 from importlib.util import find_spec
 from typing import Any, get_type_hints
 
+from django.apps import apps
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.http import Http404, HttpRequest, HttpResponseBase, HttpResponseForbidden
 from django.views.decorators.cache import never_cache
@@ -144,10 +145,8 @@ class MCP:
         if not (auth in ("drf", "oauth") or callable(auth)):
             raise ImproperlyConfigured("Choose auth='drf', auth='oauth' or a Django auth callable.")
         if auth in ("drf", "oauth"):
-            required = ["rest_framework", "jsonschema"]
-            if auth == "oauth":
-                required.append("oauth2_provider")
-            if any(find_spec(module) is None for module in required):
+            module = "rest_framework" if auth == "drf" else "oauth2_provider"
+            if find_spec(module) is None:
                 raise ImproperlyConfigured(f"Install django-easymcp[{auth}] for auth={auth!r}.")
         if authentication_classes is not None and auth != "drf":
             raise ImproperlyConfigured("authentication_classes requires auth='drf'.")
@@ -243,23 +242,34 @@ class MCP:
         return allowed
 
     @cached_property
+    def _uses_drf(self):
+        # An unrelated package in the environment must not change OAuth behavior.
+        return self.auth == "drf" or (self.auth == "oauth" and apps.is_installed("rest_framework"))
+
+    @cached_property
     def _server(self):
         server = Server(self.name, self.version, self.instructions)
         route_keys = set()
         registrations = tuple(self._registrations)
-        if not callable(self.auth):
-            from .routing import routes
+        if self._uses_drf:
+            from .routing import bind, routes
 
             available = list(routes())
+        elif self.auth == "oauth" and (self.permission_classes or self.forward_headers):
+            raise ImproperlyConfigured(
+                "For DRF options with OAuth, install django-easymcp[drf,oauth] "
+                "and add 'rest_framework' to INSTALLED_APPS."
+            )
         for reg in registrations:
-            if callable(self.auth):
-                if reg.permission_classes or hasattr(reg.target, "cls"):
-                    raise ImproperlyConfigured("DRF operations require auth='drf' or 'oauth'.")
-                op = _function(reg, anonymous=self.auth is public)
-            else:
-                from .routing import bind
-
+            if self._uses_drf:
                 op = bind(reg, available, self) or _function(reg)
+            else:
+                if reg.permission_classes or hasattr(reg.target, "cls"):
+                    raise ImproperlyConfigured(
+                        "DRF operations require auth='drf' or auth='oauth' with "
+                        "'rest_framework' in INSTALLED_APPS."
+                    )
+                op = _function(reg, anonymous=self.auth is public)
             if op.route_key is not None:
                 if op.route_key in route_keys:
                     raise ImproperlyConfigured(f"Duplicate DRF operation: {op.route_key}")
@@ -281,8 +291,12 @@ class MCP:
                 if isinstance(response, HttpResponseBase):
                     return response
                 raise ImproperlyConfigured("An auth callable must return None or an HTTP response.")
-        else:
+        elif self._uses_drf:
             from .drf import gateway
+
+            endpoint = gateway(self)
+        else:
+            from .oauth.authentication import gateway
 
             endpoint = gateway(self)
 

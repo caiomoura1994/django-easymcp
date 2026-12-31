@@ -19,6 +19,11 @@ at your local checkout of this repository.
 python -m pip install "/path/to/django-easymcp[oauth]"
 ```
 
+This installs Django OAuth Toolkit and works with standalone Python functions.
+For DRF views or DRF permission classes, use `[drf,oauth]` and include
+`rest_framework` in `INSTALLED_APPS`. With that app enabled, OAuth uses
+the DRF gateway and its configured throttles.
+
 **2. Preview and apply the integration.** Run these commands beside
 `manage.py`. Substitute the exact URL clients will use. For local development
 you can use `http://127.0.0.1:8000/mcp`.
@@ -39,7 +44,7 @@ before accepting. The command never runs migrations.
 | `--yes`, `-y` | Apply without prompts. Without `--client-host`, clients need pre-registration. |
 | `--client-host client.example` | Trust an exact client metadata host. Repeat for more hosts. |
 | `--login project` or `--login builtin` | Use the project's login page or a bundled Django password form. |
-| `--delegate-drf` | Append internal delegation to DRF's default authenticators. Requires `rest_framework` in `INSTALLED_APPS`. |
+| `--delegate-drf` | Append internal delegation to DRF's default authenticators. Requires `[drf,oauth]` and `rest_framework` in `INSTALLED_APPS`. |
 
 Running the command again preserves the files, including your edits. Change
 options in the generated files after installation. The installer declines

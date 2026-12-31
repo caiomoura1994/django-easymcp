@@ -1,11 +1,8 @@
 """Integration tests with a real Django OAuth Toolkit provider and DRF resource."""
 
-import base64
-import hashlib
 import io
 import secrets
-from html.parser import HTMLParser
-from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import django
 import pytest
@@ -13,25 +10,34 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import Client, override_settings
+from django.test import Client, RequestFactory, override_settings
 from django.urls import clear_url_caches
 from oauth2_provider.models import AccessToken, Application, RefreshToken
+from oauth_flow import (
+    CALLBACK,
+    CLIENT_ID,
+    CONNECTIONS,
+    CONSENT,
+    METADATA,
+    ORIGIN,
+    RESOURCE,
+    HiddenFields,
+    approve,
+    authorization,
+    exchange,
+    issue,
+    post,
+)
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from django_easymcp import MCP, MCPContext
 from django_easymcp.oauth import authentication_class, oauth_settings
 from django_easymcp.oauth import urlpatterns as oauth_urls
 from django_easymcp.oauth.checks import check_oauth
 
 pytestmark = [pytest.mark.django_db, pytest.mark.urls(__name__)]
-ORIGIN = "http://127.0.0.1:8000"
-RESOURCE = ORIGIN + "/mcp"
-CALLBACK = "https://assistant.example.org/return"
-CLIENT_ID = "test-client"
-CONSENT = "/oauth/authorize/"
-CONNECTIONS = "/oauth/connections/"
-METADATA = "/.well-known/oauth-protected-resource/mcp"
 
 
 class Resource(APIView):
@@ -43,20 +49,6 @@ class Resource(APIView):
 
 
 urlpatterns = oauth_urls(Resource.as_view())
-
-
-class HiddenFields(HTMLParser):
-    """Read the rendered form as a browser would, including CSRF."""
-
-    def __init__(self, response):
-        super().__init__()
-        self.data = {}
-        self.feed(response.content.decode())
-
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag == "input" and attrs.get("type") == "hidden":
-            self.data[attrs["name"]] = attrs.get("value", "")
 
 
 @pytest.fixture
@@ -82,61 +74,6 @@ def app():
         stdout=io.StringIO(),
     )
     return Application.objects.get(client_id=CLIENT_ID)
-
-
-def authorization(client_id=CLIENT_ID, **kwargs):
-    verifier = secrets.token_urlsafe(60)
-    challenge = (
-        base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
-    )
-    params = {
-        "client_id": client_id,
-        "redirect_uri": CALLBACK,
-        "scope": "mcp:read",
-        "resource": RESOURCE,
-        "response_type": "code",
-        "code_challenge": challenge,
-        "code_challenge_method": "S256",
-        "state": "request-state",
-        **kwargs,
-    }
-    return CONSENT + "?" + urlencode(params), verifier
-
-
-def post(browser, url, data):
-    return browser.post(url, data=urlencode(data), content_type="application/x-www-form-urlencoded")
-
-
-def exchange(browser, **params):
-    params.setdefault("client_id", CLIENT_ID)
-    return post(browser, "/oauth/token/", dict(resource=RESOURCE, **params))
-
-
-def approve(browser, client_id=CLIENT_ID):
-    url, verifier = authorization(client_id)
-    consent = browser.get(url)
-    assert consent.status_code == 200, consent.content
-    fields = HiddenFields(consent).data
-    approved = post(browser, url, dict(fields, allow="true"))
-    assert approved.status_code == 302, approved.content
-    assert approved.url.startswith(CALLBACK + "?")
-    query = parse_qs(urlsplit(approved.url).query)
-    assert query["state"] == ["request-state"]
-    assert query["iss"] == [ORIGIN + "/oauth"]
-    return {
-        "client_id": client_id,
-        "code": query["code"][0],
-        "grant_type": "authorization_code",
-        "redirect_uri": CALLBACK,
-        "code_verifier": verifier,
-    }
-
-
-def issue(browser, client_id=CLIENT_ID):
-    params = approve(browser, client_id)
-    response = exchange(browser, **params)
-    assert response.status_code == 200, response.content
-    return response.json()
 
 
 def call(browser, token):
@@ -257,6 +194,44 @@ def test_wrong_audience_and_inactive_account_rejected(browser, user, app):
     user.is_active = False
     user.save()
     assert call(browser, token).status_code == 401
+
+
+@override_settings(INSTALLED_APPS=[a for a in settings.INSTALLED_APPS if a != "rest_framework"])
+def test_django_oauth_requires_authenticated_user(browser, user, app, monkeypatch):
+    browser.force_login(user)
+    token = issue(browser)["access_token"]
+    server = MCP("Django", auth="oauth")
+
+    @server.tool(read_only=True)
+    def actor(ctx: MCPContext):
+        return ctx.user.username
+
+    view = server.as_view()
+    assert not view.easymcp_authenticators
+
+    def invoke():
+        request = RequestFactory(HTTP_HOST=urlsplit(ORIGIN).netloc).post(
+            "/mcp",
+            {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "actor"}},
+            content_type="application/json",
+            HTTP_AUTHORIZATION="Bearer " + token,
+        )
+        return view(request)
+
+    assert b"alix" in invoke().content
+    monkeypatch.setattr(type(user), "is_authenticated", False)
+    assert invoke().status_code == 401
+
+
+@override_settings(INSTALLED_APPS=[a for a in settings.INSTALLED_APPS if a != "rest_framework"])
+def test_django_oauth_never_ignores_drf_permissions():
+    protected = MCP("Restricted", auth="oauth", permission_classes=[IsAuthenticated])
+    with pytest.raises(ImproperlyConfigured, match="rest_framework"):
+        protected.validate()
+    per_tool = MCP("Restricted", auth="oauth")
+    per_tool.tool(lambda: 1, permission_classes=[IsAuthenticated])
+    with pytest.raises(ImproperlyConfigured, match="rest_framework"):
+        per_tool.validate()
 
 
 def test_token_exchange_requires_exact_resource(browser, user, app):

@@ -4,45 +4,68 @@ import secrets
 from urllib.parse import urlsplit
 
 from django.conf import settings
-from oauth2_provider.contrib.rest_framework import OAuth2ProtectedResourceAuthentication
+from django.core.exceptions import SuspiciousOperation
+from django.http import JsonResponse
+from oauth2_provider.oauth2_backends import get_oauthlib_core
 from oauth2_provider.utils import parse_bearer_token
-from rest_framework.exceptions import AuthenticationFailed
+from oauth2_provider.www_authenticate import build_bearer_challenge
 
 from . import SCOPES, public_url
 
 
-class MCPAuthentication(OAuth2ProtectedResourceAuthentication):
-    www_authenticate_realm = "mcp"
+def authenticate(request):
+    """Validate the bearer token against this resource, independent of browser sessions."""
+    if not parse_bearer_token(request.META.get("HTTP_AUTHORIZATION", "")):
+        return None
+    try:
+        valid, credentials = get_oauthlib_core().verify_request(request, scopes=[])
+    except ValueError as exc:
+        if str(exc) == "Invalid hex encoding in query string.":
+            raise SuspiciousOperation(str(exc)) from exc
+        raise
+    if not valid:
+        request.oauth2_error = getattr(credentials, "oauth2_error", None) or {
+            "error": "invalid_token"
+        }
+        return None
+    user, token = credentials.user, credentials.access_token
+    # Toolkit permits unrestricted tokens. Only accept this resource's own grants.
+    if (
+        not user
+        or not user.is_authenticated
+        or not user.is_active
+        or token.resource != [public_url()]
+        or not set(token.scope.split()).intersection(SCOPES)
+    ):
+        request.oauth2_error = {"error": "invalid_token"}
+        return None
+    return user, token
 
-    def get_resource_metadata_url(self, request):
-        resource = urlsplit(public_url())
-        return f"{resource.scheme}://{resource.netloc}/.well-known/oauth-protected-resource{resource.path}"
 
-    def authenticate_header(self, request):
-        # Without a scope hint, clients may request every advertised permission.
-        challenge = super().authenticate_header(request)
-        if "scope" in getattr(request, "oauth2_error", {}):
-            return challenge
-        return f'{challenge},scope="mcp:read"'
+def challenge(request):
+    resource = urlsplit(public_url())
+    # A scope hint prevents clients from requesting every advertised permission.
+    return build_bearer_challenge(
+        request,
+        realm="mcp",
+        oauth2_error={"scope": "mcp:read", **getattr(request, "oauth2_error", {})},
+        resource_metadata_url=f"{resource.scheme}://{resource.netloc}/.well-known/oauth-protected-resource{resource.path}",
+    )
 
-    def authenticate(self, request):
-        if not parse_bearer_token(request.META.get("HTTP_AUTHORIZATION", "")):
-            return None
-        # Use HttpRequest so Toolkit does not trigger DRF parsing of the MCP JSON body.
-        result = super().authenticate(request._request)
-        if result is None:
-            return None
-        user, token = result
-        # Toolkit allows unrestricted tokens by default. This resource never does.
-        if (
-            not user
-            or not user.is_active
-            or token.resource != [public_url()]
-            or not set(token.scope.split()).intersection(SCOPES)
-        ):
-            request.oauth2_error = {"error": "invalid_token"}
-            raise AuthenticationFailed("The token is not valid for this server.")
-        return user, token
+
+def gateway(mcp):
+    def view(request):
+        credentials = authenticate(request)
+        if credentials is None:
+            return JsonResponse(
+                {"detail": "A valid bearer token is required."},
+                status=401,
+                headers={"WWW-Authenticate": challenge(request)},
+            )
+        request.user, request.auth = credentials
+        return mcp._server(request)
+
+    return view
 
 
 class RegistrationPermission:

@@ -11,7 +11,7 @@ HTTP endpoint to list and invoke tools. You need no API keys or AI account.
 From the repository root, in a fresh virtual environment, run the following.
 
 ```sh
-python -m pip install ".[oauth]"
+python -m pip install ".[drf,oauth]"
 python examples/shop/manage.py demo
 ```
 

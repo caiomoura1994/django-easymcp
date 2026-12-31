@@ -150,3 +150,15 @@ def test_missing_drf_opt_in(project):
     with pytest.raises(SystemExit, match="2"):
         cli.main([*ARGS, "--delegate-drf", "--yes"])
     assert not (project / "mcp.py").exists()
+
+
+def test_missing_drf_package_for_delegation(project, monkeypatch, capsys):
+    monkeypatch.setattr(
+        cli.importlib.util,
+        "find_spec",
+        lambda module: None if module == "rest_framework" else object(),
+    )
+    with pytest.raises(SystemExit, match="2"):
+        cli.main([*ARGS, "--delegate-drf", "--yes"])
+    assert "django-easymcp[drf,oauth]" in capsys.readouterr().err
+    assert not (project / "mcp.py").exists()

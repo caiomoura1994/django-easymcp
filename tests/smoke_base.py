@@ -20,6 +20,9 @@ def main():
         "django_mcpz",
         "django_msgspec",
         "jsonschema",
+        "httpx",
+        "httpx2",
+        "build",
     ):
         assert importlib.util.find_spec(module) is None, module
     settings.configure(

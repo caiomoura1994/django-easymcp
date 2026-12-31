@@ -120,7 +120,7 @@ def oauth_settings(url: str, *, client_hosts: Iterable[str] = (), dcr: bool = Fa
 
 
 def authentication_class():
-    from .authentication import MCPAuthentication
+    from .drf import MCPAuthentication
 
     return MCPAuthentication
 
