@@ -111,7 +111,7 @@ and decimal limits that would lose precision when encoded as JSON.
 Your view remains responsible for application validation, including custom
 serializer validators. A declared input schema cannot make a field safe for
 mass assignment. Set ownership on the server and filter every list queryset
-by the current user's access. See the [shop implementation](../examples/shop/orders/views.py).
+by the current user's access. See the [example shop](../examples/shop/#try-two-accounts).
 
 ## Choose credentials
 
@@ -122,6 +122,7 @@ subset or require an extra gateway permission when appropriate.
 ```python
 from django_easymcp import MCP
 from rest_framework.authentication import TokenAuthentication
+from rest_framework.permissions import IsAdminUser
 
 mcp = MCP(
     "Staff tools",

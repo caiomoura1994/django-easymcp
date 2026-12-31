@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · Django EasyMCP</title>
+  <meta name="description" content="$description">
+  <link rel="canonical" href="$site/$filename">
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('easymcp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+  <link rel="stylesheet" href="assets/manual.css">
+  <script defer src="assets/index.js"></script>
+  <script defer src="assets/manual.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="mast">
+  <div class="mast-inner">
+    <button id="menu" class="square" aria-label="Open navigation" aria-expanded="false" aria-controls="chapters">$menu</button>
+    <a class="brand" href="index.html"><img width="34" height="34" alt="" src="assets/mark.svg">Django EasyMCP</a>
+    <span class="version">v$version</span>
+    <button id="search" aria-label="Search documentation" aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog">$search<span>Search documentation</span><kbd>⌘ K</kbd></button>
+    <div class="utilities">
+      <a class="repo" href="$repo" aria-label="Documentation repository on GitHub">$github<span>GitHub</span></a>
+      <button id="theme" class="square" aria-label="Switch theme">$moon$sun</button>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav class="chapters" id="chapters" aria-label="Documentation">
+    <div class="mobile-name">Documentation<button class="square" id="close-menu" aria-label="Close navigation">$close</button></div>
+    $navigation
+    <a class="mobile-repo" href="$repo">$github Documentation on GitHub</a>
+  </nav>
+  <main id="content" tabindex="-1">
+    <details class="mobile-toc"><summary>$list On this page $down</summary>$toc
+      <button class="copy-page" data-copy="page">$copy<span>Copy as Markdown</span></button>
+    </details>
+    <article class="$kind">$article</article>
+    <nav class="pager" aria-label="Previous and next pages">$pager</nav>
+    <footer>Django EasyMCP · $version <a href="#content">Back to top</a></footer>
+  </main>
+  <aside>
+    <nav aria-label="On this page"><strong>$list On this page</strong>$toc</nav>
+    <button class="copy-page" data-copy="page">$copy<span>Copy as Markdown</span></button>
+  </aside>
+</div>
+<dialog id="drawer" aria-label="Documentation navigation"></dialog>
+<dialog id="finder" aria-label="Search documentation">
+  <div class="query">$search<input type="search" id="query" aria-label="Search the documentation" placeholder="Search documentation" autocomplete="off" spellcheck="false"><button id="dismiss" aria-label="Close search">Esc</button></div>
+  <div id="matches" role="navigation" aria-label="Search results"></div>
+  <div id="summary" class="sr-only" role="status"></div>
+</dialog>
+<span class="sr-only" role="status" id="feedback"></span>
+<script type="application/json" id="markdown">$markdown</script>
+</body>
+</html>

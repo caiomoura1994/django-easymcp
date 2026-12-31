@@ -17,6 +17,7 @@ def my_orders(request):
 
 **0.1.0 · Alpha** · Python 3.11+ · Django 4.2 through 6.1 · [MIT](LICENSE)
 
+[Documentation](https://caiomoura1994.github.io/django-easymcp-docs/) ·
 [Run the demo](#try-the-shop) · [DRF guide](docs/drf.md) ·
 [OAuth setup](docs/oauth.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 

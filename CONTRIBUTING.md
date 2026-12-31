@@ -66,3 +66,30 @@ standard suite skips this test.
 
 Keep generated databases and credentials out of commits. For sensitive
 findings, follow [the security policy](SECURITY.md).
+
+## Documentation website
+
+The [HTML manual](https://caiomoura1994.github.io/django-easymcp-docs/) is generated
+from the Markdown guides, the demo README and SECURITY.md. Edit the sources
+here. The separate public repository contains only generated pages, their
+assets and a short README. Keep private material out of published guides.
+
+```sh
+uv run --script website/build.py
+python -m http.server --bind 127.0.0.1 --directory _site 8001
+```
+
+Open [the preview](http://127.0.0.1:8001). The build checks internal links and
+section IDs. Its Markdown and syntax highlighting dependencies run in an isolated
+environment. They are never installed with the library.
+
+To publish a reviewed change, a maintainer with SSH write access to the
+[documentation repository](https://github.com/caiomoura1994/django-easymcp-docs)
+runs `./website/publish.sh` from the library checkout. This rebuilds the site,
+commits the generated files in a temporary clone, and pushes to the public
+repository's main branch. GitHub Pages serves that branch from its root.
+The library's CI checks the build without any credentials for the public site.
+
+When publishing the package on PyPI, update the installation examples in the
+two quickstarts, the installation guide and the OAuth instructions, then
+publish the updated manual.

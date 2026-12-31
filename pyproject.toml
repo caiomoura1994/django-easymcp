@@ -32,6 +32,7 @@ drf = ["djangorestframework>=3.16,<4"]
 oauth = ["django-oauth-toolkit>=3.4.2,<4"]
 
 [project.urls]
+Documentation = "https://caiomoura1994.github.io/django-easymcp-docs/"
 Repository = "https://github.com/caiomoura1994/django-easymcp"
 Issues = "https://github.com/caiomoura1994/django-easymcp/issues"
 

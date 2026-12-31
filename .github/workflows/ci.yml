@@ -64,8 +64,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install uv ruff
           ruff check .
-          ruff format --check src examples tests
+          ruff format --check src examples tests website
           uv lock --check
+          uv run --script website/build.py
           uv build
       - name: Test the wheel in isolated installations
         working-directory: /tmp
