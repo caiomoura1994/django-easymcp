@@ -12,11 +12,10 @@ clients that can supply your existing DRF credentials, see
 
 ## Set up a project with the CLI
 
-**1. Install the OAuth extra.** In the Django project's environment, point pip
-at your [local checkout of the library](installation.md).
+**1. Install the OAuth extra** in your Django project's virtual environment.
 
 ```sh
-python -m pip install "/path/to/django-easymcp[oauth]"
+python -m pip install "django-easymcp[oauth]"
 ```
 
 This installs Django OAuth Toolkit and works with standalone Python functions.

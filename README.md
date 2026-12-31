@@ -5,6 +5,14 @@ Expose a Python function or an existing Django REST Framework operation as a
 operations the client can discover. Keep authorization and data access in
 your Django project.
 
+```sh
+python -m pip install django-easymcp
+```
+
+For an existing DRF endpoint, install the `drf` extra and add `@mcp.tool`
+above `@api_view`. See the [DRF quickstart](https://caiomoura1994.github.io/django-easymcp-docs/quickstart-drf.html)
+for the registry and URL configuration.
+
 ```python
 @mcp.tool
 @api_view(["GET"])
@@ -15,27 +23,29 @@ def my_orders(request):
     return Response(OrderSerializer(orders, many=True).data)
 ```
 
-**0.1.0 · Alpha** · Python 3.11+ · Django 4.2 through 6.1 · [MIT](LICENSE)
+**0.1.0 · Alpha** · Python 3.11+ · Django 4.2 through 6.1 · MIT license
 
 [Documentation](https://caiomoura1994.github.io/django-easymcp-docs/) ·
-[Run the demo](#try-the-shop) · [DRF guide](docs/drf.md) ·
-[OAuth setup](docs/oauth.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Example shop](https://caiomoura1994.github.io/django-easymcp-docs/shop.html) ·
+[DRF guide](https://caiomoura1994.github.io/django-easymcp-docs/drf.html) ·
+[OAuth setup](https://caiomoura1994.github.io/django-easymcp-docs/oauth.html) ·
+[Security](https://caiomoura1994.github.io/django-easymcp-docs/security.html)
 
 ## Installation options
 
 The base package depends only on Django. It implements the
-[MCP HTTP protocol](docs/protocol.md) directly. The official Python SDK is
-used in tests. Install from this repository until the first PyPI release.
+[MCP HTTP protocol](https://caiomoura1994.github.io/django-easymcp-docs/protocol.html)
+directly. The official Python SDK is used in interoperability tests.
 
-| From a local checkout | What it enables |
+| Install in your project's environment | What it enables |
 | --- | --- |
-| `python -m pip install .` | Standalone functions with typed JSON inputs |
-| `python -m pip install ".[drf]"` | Existing DRF operations, permissions and credentials |
-| `python -m pip install ".[oauth]"` | Django sign-in, consent and revocation for standalone functions |
-| `python -m pip install ".[drf,oauth]"` | OAuth for DRF operations and standalone functions |
-| `python -m pip install ".[pydantic]"` | Richer type annotations and Pydantic models |
+| `python -m pip install django-easymcp` | Standalone functions with typed JSON inputs |
+| `python -m pip install "django-easymcp[drf]"` | Existing DRF operations, permissions and credentials |
+| `python -m pip install "django-easymcp[oauth]"` | Django sign-in, consent and revocation for standalone functions |
+| `python -m pip install "django-easymcp[drf,oauth]"` | OAuth for DRF operations and standalone functions |
+| `python -m pip install "django-easymcp[pydantic]"` | Richer type annotations and Pydantic models |
 
-Combine extras when needed, for example `".[oauth,pydantic]"`. On an
+Combine extras when needed, for example `"django-easymcp[oauth,pydantic]"`. On an
 existing project, install with the project's constraints or lock file so
 your Django version stays pinned.
 
@@ -46,28 +56,30 @@ Use a maintained Django release for production.
 
 ## Try the shop
 
-Use a fresh virtual environment. From the repository root, install the
-package and start the [example project](examples/shop/).
+The [example shop](https://caiomoura1994.github.io/django-easymcp-docs/shop.html)
+ships in the source distribution. In an empty directory with a fresh virtual
+environment, install the package with both integrations and unpack the matching demo.
 
 ```sh
-python -m pip install ".[drf,oauth]"
-python examples/shop/manage.py demo
+python -m pip install "django-easymcp[drf,oauth]==0.1.0"
+python -m pip download --no-deps --no-binary django-easymcp django-easymcp==0.1.0
+python -m tarfile -e django_easymcp-0.1.0.tar.gz .
+python django_easymcp-0.1.0/examples/shop/manage.py demo
 ```
 
-Open [127.0.0.1:8000](http://127.0.0.1:8000/). Choose **Connect store**
+Open `http://127.0.0.1:8000/` locally. Choose **Connect store**
 and sign in with one of the two accounts printed in the terminal. Approve
 read access and run `orders_list`. Sign out and switch accounts to see a
 different store. Check **Also allow creating orders** to try a write.
 
-![The example shop calls orders_list through an authorized MCP client](docs/images/explorer.png)
+![Django EasyMCP example shop](https://caiomoura1994.github.io/django-easymcp-docs/assets/shop.png)
 
 ## Connect an existing API
 
-**1. Install the DRF extra.** This checkout is the installation source for
-the alpha. Run pip in your Django project's environment.
+**1. Install the DRF extra** in your Django project's environment.
 
 ```sh
-python -m pip install "/path/to/django-easymcp[drf]"
+python -m pip install "django-easymcp[drf]"
 ```
 
 **2. Add the app** for Django's startup checks. Keep your current DRF
@@ -115,7 +127,7 @@ DRF, including its HTTP verb, middleware, authentication, permissions,
 throttling, filters and serializer. The model supplies arguments such as
 `pk`. The server supplies the identity.
 
-See [routing and permissions](docs/drf.md) for ambiguous routes, custom
+See [routing and permissions](https://caiomoura1994.github.io/django-easymcp-docs/drf.html) for ambiguous routes, custom
 actions, optional serializers and security boundaries.
 
 ## Register functions
@@ -144,10 +156,10 @@ must enforce its own business rules. Permissions from a view that happens to
 call the same function do not transfer to the function.
 
 For a server with no DRF dependency, install the base package with
-`python -m pip install /path/to/django-easymcp`. Pass an authentication
+`python -m pip install django-easymcp`. Pass an authentication
 callable to `MCP`, or use `from django_easymcp import public` and
 `auth=public` for deliberately anonymous, standalone functions. Public
-tools cannot request `MCPContext`. See the [standalone example](tests/smoke_base.py).
+tools cannot request `MCPContext`. See the [standalone example](https://caiomoura1994.github.io/django-easymcp-docs/functions.html).
 
 ### Supported function inputs
 
@@ -182,7 +194,7 @@ From the directory containing `manage.py`, preview the installation and
 apply it. Use your actual MCP URL.
 
 ```sh
-python -m pip install "/path/to/django-easymcp[oauth]"
+python -m pip install "django-easymcp[oauth]"
 django-easymcp init --oauth --url https://shop.example/mcp --dry-run
 django-easymcp init --oauth --url https://shop.example/mcp
 python manage.py check
@@ -191,7 +203,7 @@ python manage.py migrate
 
 The installer creates `mcp.py` with `auth="oauth"` and adds the provider
 settings, metadata and routes. It leaves all tools unregistered. Choose a
-[client registration method](docs/oauth.md#register-clients) and add your
+[client registration method](https://caiomoura1994.github.io/django-easymcp-docs/oauth.html#register-clients) and add your
 tools. For DRF delegation, install `[drf,oauth]`, include `rest_framework`
 in `INSTALLED_APPS` and append `DelegatedAuthentication` on the selected
 views or pass `--delegate-drf` during setup to opt in across DRF defaults.
@@ -199,12 +211,12 @@ views or pass `--delegate-drf` during setup to opt in across DRF defaults.
 The bundled provider uses your Django accounts, a consent screen, PKCE S256
 and revocable connections. Keep your existing sign-in flow for SSO or MFA.
 An optional password form is available to projects without a browser login.
-The [OAuth guide](docs/oauth.md) covers manual setup and customization.
+The [OAuth guide](https://caiomoura1994.github.io/django-easymcp-docs/oauth.html) covers manual setup and customization.
 
 ## Scope of this release
 
 - Synchronous functions and JSON DRF operations over stateless HTTP POST.
-  See [supported protocol revisions and an HTTP example](docs/protocol.md).
+  See [supported protocol revisions and an HTTP example](https://caiomoura1994.github.io/django-easymcp-docs/protocol.html).
 - Only explicitly registered tools are callable. There is no automatic
   model export, admin interface, background worker or separate MCP service.
 - One bundled OAuth resource per Django project, backed by
@@ -212,4 +224,4 @@ The [OAuth guide](docs/oauth.md) covers manual setup and customization.
   An existing authorization server needs a separate integration.
 - No file uploads, streaming view responses or automatic retries. Design
   write operations for duplicate requests and review the
-  [deployment checklist](SECURITY.md) before using real data.
+  [deployment checklist](https://caiomoura1994.github.io/django-easymcp-docs/security.html#before-enabling-tools) before using real data.

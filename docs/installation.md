@@ -4,17 +4,15 @@ Choose a package variant for your project's authentication and input types. The 
 
 ## Get the package
 
-Version 0.1.0 is a preview. The package has not been released on PyPI yet. These commands require access to a source checkout or a distribution from the maintainer. The public documentation repository contains only the website.
-
-Activate the Python environment for the Django project that will use the tools. Run one command below from the root of the library checkout, beside `pyproject.toml`.
+Activate the virtual environment for your Django project. Choose one command below to install [Django EasyMCP from PyPI](https://pypi.org/project/django-easymcp/). Version 0.1.0 is an alpha release.
 
 | Project needs | Command |
 | --- | --- |
-| Standalone functions | `python -m pip install .` |
-| Existing DRF views | `python -m pip install ".[drf]"` |
-| OAuth with standalone functions | `python -m pip install ".[oauth]"` |
-| OAuth and DRF views | `python -m pip install ".[drf,oauth]"` |
-| Pydantic models and richer type hints | `python -m pip install ".[pydantic]"` |
+| Standalone functions | `python -m pip install django-easymcp` |
+| Existing DRF views | `python -m pip install "django-easymcp[drf]"` |
+| OAuth with standalone functions | `python -m pip install "django-easymcp[oauth]"` |
+| OAuth and DRF views | `python -m pip install "django-easymcp[drf,oauth]"` |
+| Pydantic models and richer type hints | `python -m pip install "django-easymcp[pydantic]"` |
 
 Combine extras in the brackets. If you have a wheel, install that file directly. For example, to enable both DRF and OAuth, run this beside the wheel.
 

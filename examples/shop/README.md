@@ -8,7 +8,16 @@ HTTP endpoint to list and invoke tools. You need no API keys or AI account.
 
 ## Start locally
 
-From the repository root, in a fresh virtual environment, run the following.
+The demo lives in the source distribution. In an empty directory with a fresh virtual environment, install the package and extract the matching example.
+
+```sh
+python -m pip install "django-easymcp[drf,oauth]==0.1.0"
+python -m pip download --no-deps --no-binary django-easymcp django-easymcp==0.1.0
+python -m tarfile -e django_easymcp-0.1.0.tar.gz .
+python django_easymcp-0.1.0/examples/shop/manage.py demo
+```
+
+If you already have the library source, run these commands from its root instead.
 
 ```sh
 python -m pip install ".[drf,oauth]"

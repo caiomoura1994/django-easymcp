@@ -4,10 +4,10 @@ Turn a Python function or a Django REST Framework view into a tool that MCP clie
 
 ## Install the package
 
-Run this from a [local checkout](installation.md) in the virtual environment of your existing DRF project. This example uses DRF's default Basic authentication on localhost.
+Install the [DRF extra](installation.md) in your project's virtual environment. This example uses DRF's default Basic authentication on localhost.
 
 ```sh
-python -m pip install ".[drf]"
+python -m pip install "django-easymcp[drf]"
 ```
 
 ## Create a registry

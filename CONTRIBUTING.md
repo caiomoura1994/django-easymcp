@@ -90,6 +90,23 @@ commits the generated files in a temporary clone, and pushes to the public
 repository's main branch. GitHub Pages serves that branch from its root.
 The library's CI checks the build without any credentials for the public site.
 
-When publishing the package on PyPI, update the installation examples in the
-two quickstarts, the installation guide and the OAuth instructions, then
-publish the updated manual.
+## Publishing a release
+
+The PyPI Trusted Publisher is tied to the library repository, workflow
+`publish.yml` and GitHub environment `pypi`. The environment permits only
+version tags matching `v*`. The publisher uses a short-lived GitHub Actions
+identity. There is no PyPI password or token to store in the repository.
+
+1. Update the version in `pyproject.toml`, refresh `uv.lock` and review
+   versioned install examples, the demo and the package README.
+2. Run **Publish to PyPI** manually on the reviewed commit. This is a dry
+   run. It runs the CI matrix and saves the tested wheel and source archive
+   as the `distributions` artifact. Review both before release.
+3. Publish a GitHub Release with a tag matching the package version (for
+   example, `v0.1.0`). Only the published release event uploads packages.
+   The upload job runs after all checks pass and does not check out or run
+   project code.
+4. Verify both files and their hashes on PyPI. Install the exact version
+   from PyPI in a fresh environment and exercise the optional integrations.
+5. Publish the updated manual using `./website/publish.sh` after the
+   distributions are available.

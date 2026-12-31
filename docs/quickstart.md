@@ -4,10 +4,10 @@ Turn a Python function or a Django REST Framework view into a tool that MCP clie
 
 ## Install the package
 
-From a [local checkout](installation.md) of Django EasyMCP, run this command in your Django project's virtual environment.
+In your Django project's virtual environment, install the [base package](installation.md).
 
 ```sh
-python -m pip install .
+python -m pip install django-easymcp
 ```
 
 ## Register a tool
