@@ -1,0 +1,36 @@
+{% extends "django_easymcp/oauth/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Review access" %}{% endblock %}
+{% block content %}
+  {% if error %}
+    <h1>{% translate "Connection unavailable" %}</h1>
+    <p role="alert">{% translate "Return to the app and start a new connection." %}</p>
+  {% else %}
+    <p class="eyebrow">{% translate "Connection request" %}</p>
+    <h1>{% blocktranslate with client=application.name|default:client_id %}Allow {{ client }} to connect?{% endblocktranslate %}</h1>
+    <p class="origin"><bdi>{{ client_origin }}</bdi></p>
+    <div class="account">
+      <span class="avatar" aria-hidden="true">{{ account.get_username|first|upper }}</span>
+      <div>
+        <strong><bdi>{{ account.get_username }}</bdi></strong>
+        {% if tenant %}<span class="muted">{{ tenant }}</span>{% endif %}
+      </div>
+    </div>
+    <h2>{% translate "This app will be able to" %}</h2>
+    <ul class="permissions">
+      {% for description in scopes_descriptions %}
+        <li>{{ description }}</li>
+      {% endfor %}
+    </ul>
+    <p class="muted">{% translate "Only connect apps you trust. You can remove access at any time in Connected apps." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+      <input type="hidden" name="consent" value="{{ consent }}">
+      <div class="actions">
+        <button type="submit" class="secondary">{% translate "Decline" %}</button>
+        <button type="submit" name="allow" value="true">{% translate "Allow access" %}</button>
+      </div>
+    </form>
+  {% endif %}
+{% endblock %}

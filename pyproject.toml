@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "django-easymcp"
+version = "0.1.0"
+description = "Expose selected functions and Django REST Framework operations over MCP."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Caio Moura" }]
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["django", "mcp", "drf", "oauth"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Framework :: Django :: 5.2",
+  "Framework :: Django :: 6.0",
+  "Framework :: Django :: 6.1",
+  "Programming Language :: Python :: 3",
+]
+dependencies = [
+  "Django>=5.2,<6.2",
+  "django-mcpz>=1.2,<2",
+  "pydantic>=2.11,<3",
+]
+
+[project.optional-dependencies]
+drf = ["djangorestframework>=3.16,<4", "jsonschema>=4.24,<5"]
+oauth = ["djangorestframework>=3.16,<4", "jsonschema>=4.24,<5", "django-oauth-toolkit>=3.4.2,<4"]
+
+[project.urls]
+Repository = "https://github.com/caiomoura1994/django-easymcp"
+Issues = "https://github.com/caiomoura1994/django-easymcp/issues"
+
+[project.scripts]
+django-easymcp = "django_easymcp.cli:main"
+
+[dependency-groups]
+dev = [
+  "build>=1.2",
+  "django-filter>=25.1",
+  "djangorestframework-simplejwt>=5.5",
+  "mcp>=2.4,<3",
+  "pytest>=8.3",
+  "pytest-django>=4.11",
+  "ruff>=0.12",
+  "httpx>=0.28",
+  "httpx2>=2,<3",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/django_easymcp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/examples", "/README.md", "/LICENSE", "/docs", "/CONTRIBUTING.md", "/SECURITY.md"]
+exclude = ["**/*.sqlite3*", "**/.env", "**/.env.*", "**/staticfiles/**"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "shop.settings"
+pythonpath = ["src", "examples/shop"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]

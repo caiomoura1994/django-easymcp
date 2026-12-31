@@ -1,0 +1,67 @@
+{% load static %}<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="Explore Django EasyMCP with a local store, a real OAuth login, and your own orders.">
+  <title>Little Shop · Django EasyMCP</title>
+  <link rel="stylesheet" href="{% static 'shop.css' %}">
+  <script defer src="{% static 'shop.js' %}"></script>
+</head>
+<body data-resource="{{ resource }}">
+<a class="skip" href="#main">Skip to tools</a>
+<header>
+  <a class="brand" href="/"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#096658"/><path d="M9 13h14l1 11H8z" fill="#d8fa93"/><path d="M12 15v-4a4 4 0 0 1 8 0v4" fill="none" stroke="#d8fa93" stroke-width="2"/></svg> Little Shop</a>
+  <nav>
+    {% if user.is_authenticated %}
+    <a href="/oauth/connections/">Connected apps</a>
+    <form method="post" action="/logout/">{% csrf_token %}<button class="quiet">Sign out</button></form>
+    {% else %}<span>Django EasyMCP</span>{% endif %}
+  </nav>
+</header>
+<main id="main">
+  <section id="start" data-enter>
+    <div class="intro">
+      <span class="eyebrow">Django EasyMCP · Local demo</span>
+      <h1>Explore your<br>shop tools.</h1>
+      <p>Sign in to check stock and fetch your store’s orders through MCP. Switch accounts to see how access changes.</p>
+      <form id="connect">
+        <label><input type="checkbox" name="write"> Also allow creating orders</label>
+        <button class="primary">Connect store <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="hint">Use the credentials printed by <code>seed_demo</code>.</p>
+    </div>
+    <div class="preview" aria-label="Example of a tool call">
+      <div class="ticket">
+        <div class="ticket-top"><b>Little Shop</b><small>EXAMPLE</small></div>
+        <dl><dt>Tool</dt><dd>stock</dd><dt>SKU</dt><dd>mug</dd></dl>
+        <div class="ticket-bottom"><span>In stock</span><strong>24</strong></div>
+        <div class="barcode" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+  <section id="explorer" hidden>
+    <span class="eyebrow">MCP tools · <span id="store"></span></span>
+    <h1>Tool explorer</h1>
+    <div class="workspace">
+      <form id="call">
+        <label>Tool<select id="tools"></select></label>
+        <p id="description"></p>
+        <div id="args"></div>
+        <button class="primary" id="run">Run tool</button>
+      </form>
+      <div class="terminal">
+        <div><span>Response</span><span id="status" role="status">Ready</span></div>
+        <pre id="result" tabindex="0">Run a tool to see its result.</pre>
+      </div>
+    </div>
+    <p class="hint">Use <code>mug</code>, <code>tea</code> or <code>tray</code> for product inputs. Reload to start a new connection.</p>
+  </section>
+  <p id="error" role="alert" hidden></p>
+  <noscript>Enable JavaScript to run the local MCP client.</noscript>
+</main>
+</body>
+</html>

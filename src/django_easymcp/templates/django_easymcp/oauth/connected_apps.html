@@ -1,0 +1,27 @@
+{% extends "django_easymcp/oauth/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Connected apps" %}{% endblock %}
+{% block content %}
+  <p class="eyebrow">{{ account.get_username }}</p>
+  <h1>{% translate "Connected apps" %}</h1>
+  {% if connections %}
+    <p>{% translate "Disconnecting an app ends all its sessions for your account. It will need permission to connect again." %}</p>
+    <ul class="connections">
+      {% for app in connections %}
+        <li>
+          <div>
+            <strong><bdi>{{ app.name }}</bdi></strong>
+            <span class="muted"><bdi>{{ app.origin }}</bdi></span>
+          </div>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="application_id" value="{{ app.pk }}">
+            <button class="disconnect" type="submit" aria-label="{% blocktranslate with name=app.name %}Disconnect {{ name }}{% endblocktranslate %}">{% translate "Disconnect" %}</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>{% translate "No apps currently have access to your account." %}</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "django_easymcp/oauth/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Sign in" %}{% endblock %}
+{% block content %}
+  <h1>{% translate "Sign in to continue" %}</h1>
+  <p>{% blocktranslate %}Use your existing {{ brand_name }} account.{% endblocktranslate %}</p>
+  <form method="post" class="login">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+      <div>
+        {{ field.label_tag }}{{ field }}
+        {% if field.errors %}<div role="alert">{{ field.errors }}</div>{% endif %}
+      </div>
+    {% endfor %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit">{% translate "Sign in" %}</button>
+  </form>
+{% endblock %}
