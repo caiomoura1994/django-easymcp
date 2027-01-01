@@ -5,9 +5,8 @@ and client compatibility before exposing sensitive operations.
 
 ## Report a problem
 
-Contact the maintainer privately through the repository's security reporting
-channel if available, or contact the repository owner directly. Include the
-package version, affected configuration, expected behavior and a minimal
+[Report a vulnerability privately on GitHub](https://github.com/caiomoura1994/django-easymcp/security/advisories/new).
+Include the package version, affected configuration, expected behavior and a minimal
 example using synthetic data. Keep real credentials, account data and
 private traces out of GitHub issues.
 

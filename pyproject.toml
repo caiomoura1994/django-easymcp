@@ -32,9 +32,11 @@ drf = ["djangorestframework>=3.16,<4"]
 oauth = ["django-oauth-toolkit>=3.4.2,<4"]
 
 [project.urls]
-Documentation = "https://caiomoura1994.github.io/django-easymcp-docs/"
-"Quickstart" = "https://caiomoura1994.github.io/django-easymcp-docs/quickstart-drf.html"
-"API reference" = "https://caiomoura1994.github.io/django-easymcp-docs/api.html"
+Repository = "https://github.com/caiomoura1994/django-easymcp"
+Issues = "https://github.com/caiomoura1994/django-easymcp/issues"
+Documentation = "https://caiomoura1994.github.io/django-easymcp/"
+"Quickstart" = "https://caiomoura1994.github.io/django-easymcp/quickstart-drf.html"
+"API reference" = "https://caiomoura1994.github.io/django-easymcp/api.html"
 
 [project.scripts]
 django-easymcp = "django_easymcp.cli:main"

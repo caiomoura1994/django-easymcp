@@ -20,8 +20,8 @@ from pygments.lexers import get_lexer_by_name
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = ROOT / "_site"
-SITE = "https://caiomoura1994.github.io/django-easymcp-docs"
-REPO = "https://github.com/caiomoura1994/django-easymcp-docs"
+SITE = "https://caiomoura1994.github.io/django-easymcp"
+REPO = "https://github.com/caiomoura1994/django-easymcp"
 VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
 TEMPLATE = Template((HERE / "page.html").read_text())
 GROUPS = {
@@ -106,7 +106,7 @@ def pager(active):
 
 
 def paths(key):
-    """Convert repository links to public documents. Never publish linked source files."""
+    """Link guides to the manual and source files to the project's GitHub repository."""
     path = ROOT / PAGES[key][2]
     source = path.read_text()
     destinations = {ROOT / page[2]: f"{k}.html" for k, page in PAGES.items()}
@@ -127,8 +127,14 @@ def paths(key):
         if file == ROOT / "README.md":
             anchor = ""
         if file.is_relative_to(ROOT / "src") or (key == "shop" and file.suffix in {".py", ".js"}):
-            return f"`{target.removeprefix('../src/django_easymcp/')}`"
-        url = destinations[file] + (f"#{anchor}" if anchor else "")
+            if not file.exists():
+                raise ValueError(f"Missing source link in {path}: {target}")
+            kind = "tree" if file.is_dir() else "blob"
+            url = f"{REPO}/{kind}/main/{file.relative_to(ROOT).as_posix()}"
+        else:
+            url = destinations[file]
+        if anchor:
+            url += f"#{anchor}"
         return f"[{label}]({url})"
 
     return re.sub(r"\[([^\[\]]+)\]\(([^)]+)\)", resolve, source)
@@ -191,7 +197,8 @@ def page(key, records):
     )
     return TEMPLATE.substitute(
         title=title,
-        filename=key + ".html",
+        filename="" if key == "index" else key + ".html",
+        source=PAGES[key][2],
         description=escape(sections[0]["body"][:180]),
         version=VERSION,
         site=SITE,

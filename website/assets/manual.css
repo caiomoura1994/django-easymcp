@@ -725,6 +725,7 @@ footer {
   margin-top: 3px;
 }
 footer {
+  flex-wrap: wrap;
   font-size: 13px;
   color: var(--secondary);
   gap: 18px;

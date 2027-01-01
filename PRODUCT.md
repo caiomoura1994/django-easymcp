@@ -15,7 +15,7 @@ Expose selected operations with a decorator and a Django URL. Support standalone
 
 ## Documentation
 
-The public manual is static HTML on GitHub Pages. Examples and API references use English, like the existing README and guides. The source repository remains private. Documentation and its assets can be published independently of the package.
+The public manual is static HTML on GitHub Pages. Examples and API references use English, like the existing README and guides. The library and the website share one public repository. GitHub Actions publishes the manual independently of PyPI releases.
 
 ## Evidence
 

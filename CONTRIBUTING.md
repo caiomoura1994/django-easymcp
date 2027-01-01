@@ -1,12 +1,19 @@
 # Contributing
 
+Fork [Django EasyMCP](https://github.com/caiomoura1994/django-easymcp),
+create a branch in your fork and open a pull request against `main`.
+For a documentation correction, use **Edit this page on GitHub** at the
+bottom of the page to propose a change in your browser.
+
+## Set up development
+
 Use Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). From the
 repository root, install development dependencies and run the checks.
 
 ```sh
 uv sync --frozen --all-extras
 uv run --frozen --all-extras ruff check .
-uv run --frozen --all-extras ruff format --check src examples tests
+uv run --frozen --all-extras ruff format --check src examples tests website
 uv run --frozen --all-extras pytest -q
 uv run --frozen --all-extras --group sdk pytest -q tests/test_client.py
 uv build
@@ -69,10 +76,11 @@ findings, follow [the security policy](SECURITY.md).
 
 ## Documentation website
 
-The [HTML manual](https://caiomoura1994.github.io/django-easymcp-docs/) is generated
-from the Markdown guides, the demo README and SECURITY.md. Edit the sources
-here. The separate public repository contains only generated pages, their
-assets and a short README. Keep private material out of published guides.
+The [HTML manual](https://caiomoura1994.github.io/django-easymcp/) is generated
+from [the guides](docs/), the [demo README](examples/shop/README.md) and
+[the security policy](SECURITY.md). Edit the Markdown in this repository.
+Templates, styles and the build script live in [website/](website/).
+Preview your changes locally with these commands.
 
 ```sh
 uv run --script website/build.py
@@ -83,12 +91,11 @@ Open [the preview](http://127.0.0.1:8001). The build checks internal links and
 section IDs. Its Markdown and syntax highlighting dependencies run in an isolated
 environment. They are never installed with the library.
 
-To publish a reviewed change, a maintainer with SSH write access to the
-[documentation repository](https://github.com/caiomoura1994/django-easymcp-docs)
-runs `./website/publish.sh` from the library checkout. This rebuilds the site,
-commits the generated files in a temporary clone, and pushes to the public
-repository's main branch. GitHub Pages serves that branch from its root.
-The library's CI checks the build without any credentials for the public site.
+CI builds the manual on pull requests. When changes to the documentation,
+website or package metadata land on `main`, the
+[Publish documentation workflow](.github/workflows/pages.yml) sends only
+`_site/` to GitHub Pages. Keep this generated directory out of commits.
+Maintainers can also run the workflow manually on `main`.
 
 ## Publishing a release
 
@@ -108,5 +115,5 @@ identity. There is no PyPI password or token to store in the repository.
    project code.
 4. Verify both files and their hashes on PyPI. Install the exact version
    from PyPI in a fresh environment and exercise the optional integrations.
-5. Publish the updated manual using `./website/publish.sh` after the
-   distributions are available.
+5. Check the version and install commands in the
+   [published manual](https://caiomoura1994.github.io/django-easymcp/installation.html).

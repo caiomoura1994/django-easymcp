@@ -10,7 +10,7 @@ python -m pip install django-easymcp
 ```
 
 For an existing DRF endpoint, install the `drf` extra and add `@mcp.tool`
-above `@api_view`. See the [DRF quickstart](https://caiomoura1994.github.io/django-easymcp-docs/quickstart-drf.html)
+above `@api_view`. See the [DRF quickstart](https://caiomoura1994.github.io/django-easymcp/quickstart-drf.html)
 for the registry and URL configuration.
 
 ```python
@@ -25,16 +25,18 @@ def my_orders(request):
 
 **0.1.0 · Alpha** · Python 3.11+ · Django 4.2 through 6.1 · MIT license
 
-[Documentation](https://caiomoura1994.github.io/django-easymcp-docs/) ·
-[Example shop](https://caiomoura1994.github.io/django-easymcp-docs/shop.html) ·
-[DRF guide](https://caiomoura1994.github.io/django-easymcp-docs/drf.html) ·
-[OAuth setup](https://caiomoura1994.github.io/django-easymcp-docs/oauth.html) ·
-[Security](https://caiomoura1994.github.io/django-easymcp-docs/security.html)
+[Documentation](https://caiomoura1994.github.io/django-easymcp/) ·
+[PyPI](https://pypi.org/project/django-easymcp/) ·
+[Contributing](https://github.com/caiomoura1994/django-easymcp/blob/main/CONTRIBUTING.md) ·
+[Example shop](https://caiomoura1994.github.io/django-easymcp/shop.html) ·
+[DRF guide](https://caiomoura1994.github.io/django-easymcp/drf.html) ·
+[OAuth setup](https://caiomoura1994.github.io/django-easymcp/oauth.html) ·
+[Security](https://caiomoura1994.github.io/django-easymcp/security.html)
 
 ## Installation options
 
 The base package depends only on Django. It implements the
-[MCP HTTP protocol](https://caiomoura1994.github.io/django-easymcp-docs/protocol.html)
+[MCP HTTP protocol](https://caiomoura1994.github.io/django-easymcp/protocol.html)
 directly. The official Python SDK is used in interoperability tests.
 
 | Install in your project's environment | What it enables |
@@ -56,7 +58,7 @@ Use a maintained Django release for production.
 
 ## Try the shop
 
-The [example shop](https://caiomoura1994.github.io/django-easymcp-docs/shop.html)
+The [example shop](https://caiomoura1994.github.io/django-easymcp/shop.html)
 ships in the source distribution. In an empty directory with a fresh virtual
 environment, install the package with both integrations and unpack the matching demo.
 
@@ -72,7 +74,7 @@ and sign in with one of the two accounts printed in the terminal. Approve
 read access and run `orders_list`. Sign out and switch accounts to see a
 different store. Check **Also allow creating orders** to try a write.
 
-![Django EasyMCP example shop](https://caiomoura1994.github.io/django-easymcp-docs/assets/shop.png)
+![Django EasyMCP example shop](https://caiomoura1994.github.io/django-easymcp/assets/shop.png)
 
 ## Connect an existing API
 
@@ -127,7 +129,7 @@ DRF, including its HTTP verb, middleware, authentication, permissions,
 throttling, filters and serializer. The model supplies arguments such as
 `pk`. The server supplies the identity.
 
-See [routing and permissions](https://caiomoura1994.github.io/django-easymcp-docs/drf.html) for ambiguous routes, custom
+See [routing and permissions](https://caiomoura1994.github.io/django-easymcp/drf.html) for ambiguous routes, custom
 actions, optional serializers and security boundaries.
 
 ## Register functions
@@ -159,7 +161,7 @@ For a server with no DRF dependency, install the base package with
 `python -m pip install django-easymcp`. Pass an authentication
 callable to `MCP`, or use `from django_easymcp import public` and
 `auth=public` for deliberately anonymous, standalone functions. Public
-tools cannot request `MCPContext`. See the [standalone example](https://caiomoura1994.github.io/django-easymcp-docs/functions.html).
+tools cannot request `MCPContext`. See the [standalone example](https://caiomoura1994.github.io/django-easymcp/functions.html).
 
 ### Supported function inputs
 
@@ -203,7 +205,7 @@ python manage.py migrate
 
 The installer creates `mcp.py` with `auth="oauth"` and adds the provider
 settings, metadata and routes. It leaves all tools unregistered. Choose a
-[client registration method](https://caiomoura1994.github.io/django-easymcp-docs/oauth.html#register-clients) and add your
+[client registration method](https://caiomoura1994.github.io/django-easymcp/oauth.html#register-clients) and add your
 tools. For DRF delegation, install `[drf,oauth]`, include `rest_framework`
 in `INSTALLED_APPS` and append `DelegatedAuthentication` on the selected
 views or pass `--delegate-drf` during setup to opt in across DRF defaults.
@@ -211,12 +213,12 @@ views or pass `--delegate-drf` during setup to opt in across DRF defaults.
 The bundled provider uses your Django accounts, a consent screen, PKCE S256
 and revocable connections. Keep your existing sign-in flow for SSO or MFA.
 An optional password form is available to projects without a browser login.
-The [OAuth guide](https://caiomoura1994.github.io/django-easymcp-docs/oauth.html) covers manual setup and customization.
+The [OAuth guide](https://caiomoura1994.github.io/django-easymcp/oauth.html) covers manual setup and customization.
 
 ## Scope of this release
 
 - Synchronous functions and JSON DRF operations over stateless HTTP POST.
-  See [supported protocol revisions and an HTTP example](https://caiomoura1994.github.io/django-easymcp-docs/protocol.html).
+  See [supported protocol revisions and an HTTP example](https://caiomoura1994.github.io/django-easymcp/protocol.html).
 - Only explicitly registered tools are callable. There is no automatic
   model export, admin interface, background worker or separate MCP service.
 - One bundled OAuth resource per Django project, backed by
@@ -224,4 +226,15 @@ The [OAuth guide](https://caiomoura1994.github.io/django-easymcp-docs/oauth.html
   An existing authorization server needs a separate integration.
 - No file uploads, streaming view responses or automatic retries. Design
   write operations for duplicate requests and review the
-  [deployment checklist](https://caiomoura1994.github.io/django-easymcp-docs/security.html#before-enabling-tools) before using real data.
+  [deployment checklist](https://caiomoura1994.github.io/django-easymcp/security.html#before-enabling-tools) before using real data.
+
+## Contributing
+
+The [GitHub repository](https://github.com/caiomoura1994/django-easymcp) contains
+the library, the example shop and the documentation. To suggest a change,
+[open an issue](https://github.com/caiomoura1994/django-easymcp/issues) or
+follow the [contributing guide](https://github.com/caiomoura1994/django-easymcp/blob/main/CONTRIBUTING.md)
+to run the tests and submit a pull request. Each manual page has an **Edit
+this page on GitHub** link for corrections.
+
+[Report security issues privately](https://github.com/caiomoura1994/django-easymcp/security/advisories/new).
