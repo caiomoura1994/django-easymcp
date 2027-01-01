@@ -107,6 +107,7 @@ def oauth_settings(url: str, *, client_hosts: Iterable[str] = (), dcr: bool = Fa
         "COMPLIANT_BCP_RFC9700_REFRESH_TOKEN": True,
         "COMPLIANT_BCP_RFC9700_PKCE_REQUIRED": True,
         "CIMD_ENABLED": bool(hosts),
+        "CIMD_METADATA_FETCHER": "django_easymcp.oauth.cimd.PublicClientMetadataFetcher",
         "CIMD_ALLOWED_HOSTS": hosts,
         "CIMD_REGISTRATION_PERMISSION_CLASSES": [
             "oauth2_provider.cimd.HostAllowlistCIMDPermission"
