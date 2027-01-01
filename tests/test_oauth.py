@@ -382,3 +382,63 @@ def test_restricted_dcr(browser):
     finally:
         urlpatterns = original
         clear_url_caches()
+
+
+@pytest.mark.parametrize(
+    "authentication",
+    [
+        {"token_endpoint_auth_method": "none"},
+        {
+            "token_endpoint_auth_method": "private_key_jwt",
+            "token_endpoint_auth_methods_supported": ["none", "private_key_jwt"],
+        },
+    ],
+)
+@override_settings(OAUTH2_PROVIDER=oauth_settings(RESOURCE, client_hosts=["client.example.org"]))
+def test_cimd_public_code_intersection(browser, user, monkeypatch, authentication):
+    def fetch(self, client_id):
+        metadata, age = FakeMetadata().fetch(client_id)
+        metadata["grant_types"].append("urn:ietf:params:oauth:grant-type:jwt-bearer")
+        return {**metadata, **authentication}, age
+
+    monkeypatch.setattr("oauth2_provider.cimd.SafeMetadataFetcher.fetch", fetch)
+    browser.force_login(user)
+    token = issue(browser, "https://client.example.org/client.json")
+    assert call(browser, token["access_token"]).status_code == 200
+    client = Application.objects.get()
+    assert client.client_type == Application.CLIENT_PUBLIC
+    assert client.authorization_grant_type == Application.GRANT_AUTHORIZATION_CODE
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"token_endpoint_auth_method": "private_key_jwt"},
+        {"token_endpoint_auth_methods_supported": ["private_key_jwt"]},
+        {"token_endpoint_auth_methods_supported": "none"},
+        {"token_endpoint_auth_methods_supported": []},
+        {"token_endpoint_auth_methods_supported": ["none", None]},
+        {"token_endpoint_auth_method": "client_secret_basic"},
+        {"client_secret": "invalid"},
+        {"grant_types": ["urn:ietf:params:oauth:grant-type:jwt-bearer"]},
+        {"grant_types": ["implicit", "authorization_code"]},
+        {"response_types": ["token"]},
+        {"client_id": "https://other.example.org/client.json"},
+    ],
+)
+@override_settings(
+    OAUTH2_PROVIDER=oauth_settings(RESOURCE, client_hosts=["client.example.org"]),
+    CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}},
+)
+def test_cimd_does_not_invent_support_for_pkce(monkeypatch, extra):
+    from oauth2_provider.cimd import resolve_cimd_application
+
+    def fetch(self, client_id):
+        metadata, age = FakeMetadata().fetch(client_id)
+        return {**metadata, **extra}, age
+
+    monkeypatch.setattr("oauth2_provider.cimd.SafeMetadataFetcher.fetch", fetch)
+    request = RequestFactory().get(CONSENT)
+    client_id = "https://client.example.org/client.json"
+    assert resolve_cimd_application(client_id, request) is None
+    assert not Application.objects.exists()
