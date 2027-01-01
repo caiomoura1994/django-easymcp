@@ -185,6 +185,14 @@ documents there. Django OAuth Toolkit fetches and validates the document.
 The allowlist accepts bare hostnames without schemes, paths or wildcards.
 CIMD is disabled when the list is empty.
 
+The bundled server accepts public clients using authorization code with
+PKCE. If the document lists `token_endpoint_auth_methods_supported`, that
+list must include `none`. Clients can also advertise `private_key_jwt`
+as a legacy preference and JWT bearer as an additional grant, as in
+[ChatGPT's metadata](https://developers.openai.com/plugins/build/auth).
+EasyMCP selects the public code flow and leaves JWT grants disabled.
+Clients that require a signed assertion need a different provider.
+
 ### Restrict dynamic client registration (DCR)
 
 Enable this option only for a client that can send an initial registration
